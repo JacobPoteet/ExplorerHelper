@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 namespace ExplorerHelper.Services;
 
 /// <summary>
-/// Media metadata Explorer already knows about a file — resolution, length, frame rate,
-/// bit rate — read straight from the Windows Shell property store (the same values shown on
+/// Media metadata Explorer already knows about a file (resolution, length, frame rate,
+/// bit rate), read straight from the Windows Shell property store (the same values shown on
 /// the Details tab of a file's Properties dialog). Everything is best-effort: any missing
 /// property or unreadable file yields <c>null</c> for that field rather than throwing, so the
 /// details panel simply omits the rows it can't fill (issue #20).
@@ -138,7 +138,7 @@ public static class ShellPropertyService
 
     // PROPVARIANT: an 8-byte header followed by a union. Using two IntPtrs for the union keeps
     // the struct the right size on both x86 (16 bytes) and x64 (24 bytes); we never read the
-    // union directly — the PropVariantToXxx helpers coerce it for us.
+    // union directly; the PropVariantToXxx helpers coerce it for us.
     [StructLayout(LayoutKind.Sequential)]
     private struct PropVariant
     {

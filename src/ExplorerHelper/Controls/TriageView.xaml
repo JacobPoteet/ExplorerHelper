@@ -74,7 +74,7 @@
             <DockPanel Grid.Row="0" Margin="16,10" LastChildFill="True">
                 <ui:Button DockPanel.Dock="Right" Content="Exit"
                            Click="Exit_Click"
-                           ToolTip="Back to the list (Esc) — your marks are kept" />
+                           ToolTip="Back to the list (Esc). Your marks are kept" />
                 <ui:Button DockPanel.Dock="Right" Content="Review" Margin="0,0,8,0"
                            Icon="{ui:SymbolIcon ColumnDoubleCompare20}"
                            Click="Review_Click"
@@ -83,7 +83,7 @@
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <ui:Button Click="Review_Click" ToolTip="Rejected so far — click to review"
+                    <ui:Button Click="Review_Click" ToolTip="Rejected so far. Click to review"
                                Padding="12,4" CornerRadius="14"
                                Background="{StaticResource RejectFillBrush}"
                                BorderBrush="{StaticResource RejectStrokeBrush}">
@@ -95,7 +95,7 @@
                     <TextBlock Text="{Binding UnmarkedFileCount, StringFormat='{}{0} left'}"
                                VerticalAlignment="Center" Margin="14,0" FontSize="12"
                                Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                    <ui:Button Click="Review_Click" ToolTip="Kept so far — click to review"
+                    <ui:Button Click="Review_Click" ToolTip="Kept so far. Click to review"
                                Padding="12,4" CornerRadius="14"
                                Background="{StaticResource KeepFillBrush}"
                                BorderBrush="{StaticResource KeepStrokeBrush}">
@@ -222,13 +222,13 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <ui:Button x:Name="RewindButton" Content="↶" Width="48" Height="48" CornerRadius="24" FontSize="18"
                                VerticalAlignment="Center" Click="Rewind_Click"
-                               ToolTip="Rewind — back up one card and clear its mark (Backspace)" />
+                               ToolTip="Rewind: back up one card and clear its mark (Backspace)" />
                     <ui:Button x:Name="RejectButton" Content="✗" Width="68" Height="68" CornerRadius="34" FontSize="26"
                                Margin="20,0,0,0" FontWeight="Bold"
                                Foreground="{StaticResource RejectBrush}"
                                Background="{StaticResource RejectFillBrush}"
                                BorderBrush="{StaticResource RejectStrokeBrush}"
-                               Click="Reject_Click" ToolTip="Reject (←) — recycled when you commit" />
+                               Click="Reject_Click" ToolTip="Reject (←). Recycled when you commit" />
                     <ui:Button x:Name="KeepButton" Content="✓" Width="68" Height="68" CornerRadius="34" FontSize="26"
                                Margin="20,0,0,0" FontWeight="Bold"
                                Foreground="{StaticResource KeepBrush}"
@@ -237,7 +237,7 @@
                                Click="Keep_Click" ToolTip="Keep (→)" />
                     <ui:Button x:Name="SkipButton" Content="⏭" Width="48" Height="48" CornerRadius="24" FontSize="18"
                                Margin="20,0,0,0" VerticalAlignment="Center" Click="Skip_Click"
-                               ToolTip="Skip for now (↓) — decide later" />
+                               ToolTip="Skip for now (↓) and decide later" />
                 </StackPanel>
                 <TextBlock x:Name="ShortcutHint"
                            Text="← reject · → keep · ↓ skip · Backspace rewind · Enter open · Esc exit"
@@ -257,7 +257,7 @@
 
             <DockPanel Grid.Row="0" Margin="16,10">
                 <ui:Button DockPanel.Dock="Right" Content="Exit" Click="Exit_Click"
-                           ToolTip="Back to the list (Esc) — your marks are kept" />
+                           ToolTip="Back to the list (Esc). Your marks are kept" />
                 <ui:Button DockPanel.Dock="Right" Content="Back to deck" Margin="0,0,8,0"
                            Click="BackToDeck_Click" />
                 <TextBlock Text="Review before commit" FontSize="16" FontWeight="SemiBold"
@@ -342,7 +342,7 @@
             <DockPanel Grid.Row="3" Margin="16,10,16,12">
                 <ui:Button x:Name="CommitButton" DockPanel.Dock="Right" Appearance="Primary"
                            Content="Commit" Click="Commit_Click" />
-                <TextBlock Text="Nothing touches the disk until you commit — rejects go to the Recycle Bin, and one Ctrl+Z brings the whole commit back."
+                <TextBlock Text="Nothing touches the disk until you commit. Rejects go to the Recycle Bin, and one Ctrl+Z brings the whole commit back."
                            VerticalAlignment="Center" FontSize="11" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
             </DockPanel>

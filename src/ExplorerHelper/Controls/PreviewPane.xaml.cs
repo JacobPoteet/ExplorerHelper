@@ -14,7 +14,7 @@ namespace ExplorerHelper.Controls;
 /// The file preview surface: images render natively, video/audio play via MediaElement,
 /// PDFs via WebView2, everything else gets a large shell thumbnail + details. Extracted
 /// from MainWindow so both the main split view and the triage card can host one.
-/// <see cref="Clear"/> releases every file handle the preview holds — callers must clear
+/// <see cref="Clear"/> releases every file handle the preview holds. Callers must clear
 /// (and pump the dispatcher) before deleting, renaming, or moving the previewed file (issue #1).
 /// </summary>
 public partial class PreviewPane : UserControl

@@ -12,7 +12,7 @@ public partial class MainViewModel : ObservableObject
 {
     public ObservableCollection<FileEntry> Files { get; } = [];
 
-    /// <summary>Names applied during this session, most-recent first — the quick-rename palette.</summary>
+    /// <summary>Names applied during this session, most-recent first: the quick-rename palette.</summary>
     public ObservableCollection<string> RecentNames { get; } = [];
 
     private const int MaxRecentNames = 12;
@@ -122,7 +122,7 @@ public partial class MainViewModel : ObservableObject
         if (_availableUpdate is null || _updateInProgress)
             return;
 
-        // Portable copies can't be swapped out from under themselves safely — send those
+        // Portable copies can't be swapped out from under themselves safely; send those
         // to the release page; installed copies get the seamless silent update.
         if (!UpdateService.IsInstalledCopy())
         {
@@ -142,7 +142,7 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             UpdateBadgeText = $"v{_availableUpdate.Version.ToString(3)} available";
-            StatusText = $"Update failed — {ex.Message}";
+            StatusText = $"Update failed: {ex.Message}";
             _updateInProgress = false;
         }
     }
@@ -187,7 +187,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>Rebuilds the visible detail rows from the current selection, its cached media
-    /// metadata, and the enabled toggles — skipping any detail with no value for this file.</summary>
+    /// metadata, and the enabled toggles, skipping any detail with no value for this file.</summary>
     private void RebuildPreviewDetails()
     {
         PreviewDetails.Clear();
@@ -292,7 +292,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// Formats a date with a user-supplied .NET custom format string, degrading gracefully:
-    /// an invalid format never throws — it just falls back to a sensible default so a typo in
+    /// an invalid format never throws; it just falls back to a sensible default so a typo in
     /// settings can't crash the rename bar.
     /// </summary>
     public static string FormatDate(DateTime date, string? format)
@@ -386,7 +386,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private int _rejectCount;
 
-    /// <summary>Files (not folders) with no flag yet — the "still to triage" number.</summary>
+    /// <summary>Files (not folders) with no flag yet: the "still to triage" number.</summary>
     [ObservableProperty]
     private int _unmarkedFileCount;
 
@@ -418,7 +418,7 @@ public partial class MainViewModel : ObservableObject
     private string _statusText = "No folder loaded";
 
     /// <summary>
-    /// LIFO journal of reversible actions — renames and deletes (issue #9). Each entry knows how
+    /// LIFO journal of reversible actions: renames and deletes (issue #9). Each entry knows how
     /// to undo itself on disk; <see cref="Undo"/> reloads the folder afterwards so the list always
     /// matches reality. <see cref="CanUndo"/> drives the toolbar button and Ctrl+Z.
     /// </summary>
@@ -680,7 +680,7 @@ public partial class MainViewModel : ObservableObject
         {
             var result = RecycleBinService.MoveToRecycleBin(entry.FullPath);
             if (!result.Deleted)
-                continue; // still on disk — leave the row alone
+                continue; // still on disk: leave the row alone
 
             // Gone from the folder, so the row goes too. The bin path is what undo needs, and the
             // shell doesn't always report it; without one the file is simply not undoable (issue #32).
@@ -706,7 +706,7 @@ public partial class MainViewModel : ObservableObject
     // --- Triage (flag then commit) ----------------------------------------------------
 
     /// <summary>
-    /// Flags a file for triage. Folders are ignored — the deck and the commit only ever
+    /// Flags a file for triage. Folders are ignored: the deck and the commit only ever
     /// touch files, so a folder can never be flagged into the reject pile.
     /// </summary>
     public void SetFlag(FileEntry entry, TriageFlag flag)
@@ -784,8 +784,8 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Applies the triage decisions to disk in one shot: rejects go to the Recycle Bin and —
-    /// when <paramref name="keepDestination"/> is set — keepers move there (collisions
+    /// Applies the triage decisions to disk in one shot: rejects go to the Recycle Bin and,
+    /// when <paramref name="keepDestination"/> is set, keepers move there (collisions
     /// auto-number). Pushes a single undo entry that reverses the whole commit. Returns an
     /// error summary, or null when every file was processed.
     /// </summary>
@@ -831,7 +831,7 @@ public partial class MainViewModel : ObservableObject
         var copied = new List<string>();
         if (!string.IsNullOrWhiteSpace(keepDestination))
         {
-            // One directory read up front instead of two existence checks per collision per file —
+            // One directory read up front instead of two existence checks per collision per file:
             // moving hundreds of same-stem keepers was quadratic in syscalls, all on the UI thread
             // with the triage overlay still up (issue #35).
             var takenNames = Directory.Exists(keepDestination)
@@ -907,7 +907,7 @@ public partial class MainViewModel : ObservableObject
         if (moved.Count > 0) summaryParts.Add($"{moved.Count} moved");
         if (copied.Count > 0) summaryParts.Add($"{copied.Count} copied");
         if (moved.Count == 0 && copied.Count == 0) summaryParts.Add($"{keeps.Count} kept in place");
-        var summary = "Triage committed — " + string.Join(", ", summaryParts);
+        var summary = "Triage committed: " + string.Join(", ", summaryParts);
         StatusText = failures == 0 ? summary : $"{summary} · {failures} failed";
         return failures == 0 ? null : $"{failures} file(s) could not be processed.";
     }
@@ -964,7 +964,7 @@ public partial class MainViewModel : ObservableObject
 
         if (!string.IsNullOrEmpty(FolderPath))
             LoadFolder(FolderPath); // rebuilds the list; UpdateStatus runs inside
-        StatusText = error is null ? $"Undone: {op.Label}" : $"Undo failed — {error}";
+        StatusText = error is null ? $"Undone: {op.Label}" : $"Undo failed: {error}";
     }
 
     /// <summary>Moves a renamed item back to its previous path. Returns an error message or null.</summary>
@@ -1033,7 +1033,7 @@ public partial class MainViewModel : ObservableObject
         PushUndo($"rename to “{newName}”", () => ReverseRename(newPath, oldPath, wasDir));
         Refresh();
 
-        // Refresh() replaces every FileEntry, so re-select the renamed file under its new path —
+        // Refresh() replaces every FileEntry, so re-select the renamed file under its new path;
         // otherwise F2 drops the selection (and the preview) on the file just renamed.
         SelectedFile = Files.FirstOrDefault(
             e => string.Equals(e.FullPath, newPath, StringComparison.OrdinalIgnoreCase));
@@ -1042,7 +1042,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// Renames the entry to <paramref name="stem"/> (extension preserved), auto-numbering to
-    /// avoid collisions — "Clip", then "Clip 2", "Clip 3", … The rename happens in place so the
+    /// avoid collisions: "Clip", then "Clip 2", "Clip 3", … The rename happens in place so the
     /// item keeps its list position, and the stem is remembered in the palette. Returns an error
     /// message, or null on success (including the no-op where the file already has that name).
     /// </summary>
@@ -1055,7 +1055,7 @@ public partial class MainViewModel : ObservableObject
         var dir = Path.GetDirectoryName(entry.FullPath)!;
         var ext = Path.GetExtension(entry.FullPath); // preserves original case; "" for folders
 
-        // Be forgiving if the user typed the extension anyway — the UI already shows it fixed.
+        // Be forgiving if the user typed the extension anyway; the UI already shows it fixed.
         if (ext.Length > 0 && stem.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
             stem = stem[..^ext.Length].TrimEnd();
 
@@ -1069,7 +1069,7 @@ public partial class MainViewModel : ObservableObject
         var targetName = NextAvailableName(dir, stem, ext, entry.FullPath);
         var targetPath = Path.Combine(dir, targetName);
 
-        // Already named this (case-insensitive) — nothing to do on disk.
+        // Already named this (case-insensitive): nothing to do on disk.
         if (string.Equals(targetPath, entry.FullPath, StringComparison.OrdinalIgnoreCase))
             return null;
 
@@ -1097,7 +1097,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// First free name of the form "stem.ext", then "stem 2.ext", "stem 3.ext", … The entry's
     /// own current path counts as free, so re-applying the same name is a no-op rather than a bump.
-    /// Probes the filesystem, so it costs one existence check per collision — fine for a single
+    /// Probes the filesystem, so it costs one existence check per collision, fine for a single
     /// rename, which is why the commit loop uses the overload that takes a set of taken names.
     /// </summary>
     private static string NextAvailableName(string directory, string stem, string extension, string currentPath)
@@ -1121,7 +1121,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// Shared numbering loop. Capped so a pathological folder degrades to a unique suffixed name
-    /// instead of spinning on the UI thread with no exit (issue #35) — 10,000 same-stem files is
+    /// instead of spinning on the UI thread with no exit (issue #35). 10,000 same-stem files is
     /// already far past anything a rename bar is for.
     /// </summary>
     private static string NextAvailableName(
@@ -1152,7 +1152,7 @@ public partial class MainViewModel : ObservableObject
             RecentNames.RemoveAt(RecentNames.Count - 1);
     }
 
-    /// <summary>Rebuilds the type-filter list from the folder's entries — all types start shown.</summary>
+    /// <summary>Rebuilds the type-filter list from the folder's entries; all types start shown.</summary>
     private void BuildTypeFilters()
     {
         foreach (var filter in TypeFilters)
@@ -1240,7 +1240,7 @@ public partial class MainViewModel : ObservableObject
         var triage = KeepCount + RejectCount > 0
             ? $" · triage: ✓ {KeepCount} keep, ✗ {RejectCount} reject"
             : string.Empty;
-        StatusText = $"{files} files, {folders} folders — {FileEntry.FormatSize(totalSize)}{triage}";
+        StatusText = $"{files} files, {folders} folders, {FileEntry.FormatSize(totalSize)}{triage}";
     }
 
     /// <summary>
@@ -1266,7 +1266,7 @@ public partial class MainViewModel : ObservableObject
 
         Task.Run(() =>
         {
-            // Same cross-thread property set the thumbnail pass uses — WPF marshals the change
+            // Same cross-thread property set the thumbnail pass uses: WPF marshals the change
             // notification to the UI thread for a plain (non-collection) property.
             foreach (var entry in folders)
             {

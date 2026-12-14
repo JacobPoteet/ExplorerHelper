@@ -13,7 +13,7 @@ namespace ExplorerHelper.Controls;
 /// <summary>
 /// Dating-app style triage: one file at a time as a swipeable card (drag, arrow keys, or the
 /// big ✗/✓ buttons), plus a review screen showing both piles. Nothing touches the disk while
-/// swiping — flags accumulate on the entries and the commit happens in one shot at the end
+/// swiping: flags accumulate on the entries and the commit happens in one shot at the end
 /// (via <see cref="MainViewModel.CommitTriage"/>).
 /// </summary>
 public partial class TriageView : UserControl
@@ -84,7 +84,7 @@ public partial class TriageView : UserControl
 
     /// <summary>
     /// Opens the overlay over the given view-model. The deck is a snapshot of the current
-    /// (filtered, sorted) file list — folders never get cards. Starts at the first unmarked
+    /// (filtered, sorted) file list. Folders never get cards. Starts at the first unmarked
     /// file so a resumed session picks up where it left off.
     /// </summary>
     public void Open(MainViewModel vm, bool startInReview = false)
@@ -130,7 +130,7 @@ public partial class TriageView : UserControl
         DeckPanel.Visibility = Visibility.Visible;
 
         // Past the end (or fresh open with everything already marked): jump to the first
-        // unmarked card — review may have sent items back to the deck — else stay done.
+        // unmarked card (review may have sent items back to the deck), else stay done.
         if (Current is null)
             _index = _deck.FindIndex(f => f.Flag == TriageFlag.None);
 
@@ -381,7 +381,7 @@ public partial class TriageView : UserControl
 
     private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        // Arrow keys would otherwise move focus between the buttons — triage owns them.
+        // Arrow keys would otherwise move focus between the buttons; triage owns them.
         var inDeck = DeckPanel.Visibility == Visibility.Visible;
         switch (e.Key)
         {
@@ -438,7 +438,7 @@ public partial class TriageView : UserControl
     private void RefreshReviewState()
     {
         UnmarkedStrip.Visibility = _vm.UnmarkedFileCount > 0 ? Visibility.Visible : Visibility.Collapsed;
-        UnmarkedText.Text = $"{_vm.UnmarkedFileCount} file(s) not decided yet — they stay untouched unless you keep going.";
+        UnmarkedText.Text = $"{_vm.UnmarkedFileCount} file(s) not decided yet. They stay untouched unless you keep going.";
         CommitButton.IsEnabled = _vm.KeepCount + _vm.RejectCount > 0;
         CommitButton.Content = $"Commit  (✗ {_vm.RejectCount} reject · ✓ {_vm.KeepCount} keep)";
     }

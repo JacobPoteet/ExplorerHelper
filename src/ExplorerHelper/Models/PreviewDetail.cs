@@ -59,7 +59,7 @@ public static class PreviewDetailKinds
         (Modified, "Date modified"),
     ];
 
-    /// <summary>Detail types shown by default (frame rate and bit rate start off — niche).</summary>
+    /// <summary>Detail types shown by default (frame rate and bit rate start off as niche).</summary>
     public static readonly string[] DefaultEnabled =
         [Type, Size, Items, Dimensions, Duration, Created, Modified];
 }

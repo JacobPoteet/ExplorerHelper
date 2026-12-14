@@ -5,7 +5,7 @@ using System.Windows.Data;
 namespace ExplorerHelper.Converters;
 
 /// <summary>
-/// Visible when the bound bool is false, Collapsed when true — used to show an empty-state hint
+/// Visible when the bound bool is false, Collapsed when true; used to show an empty-state hint
 /// only while a collection has no items (bound to ItemsControl.HasItems).
 /// </summary>
 public sealed class InverseBoolToVisibilityConverter : IValueConverter

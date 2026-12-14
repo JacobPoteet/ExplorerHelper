@@ -11,9 +11,9 @@ namespace ExplorerHelper.Services;
 /// plain NTFS directory, and Explorer's own Size column shows the modified date instead. Every
 /// number here costs an enumeration, so the app reads them in two tiers:
 /// <list type="bullet">
-/// <item><see cref="CountChildren"/> — direct children only, for the Size column of every folder
+/// <item><see cref="CountChildren"/>: direct children only, for the Size column of every folder
 /// row. Measured at 0.07 ms on a 13-item folder and 2.5 ms on System32's 4,991 children.</item>
-/// <item><see cref="Scan"/> — the whole subtree, only for the folder the user selected. A 333k-entry
+/// <item><see cref="Scan"/>: the whole subtree, only for the folder the user selected. A 333k-entry
 /// tree takes 8-14 s depending on how warm the directory cache is, so this is on-demand,
 /// cancellable, and reports partial totals as it goes.</item>
 /// </list>
@@ -68,7 +68,7 @@ public static class FolderScanService
     {
         if (!path.StartsWith(ancestor, StringComparison.OrdinalIgnoreCase))
             return false;
-        // Guard against "C:\Foo" matching "C:\FooBar" — the next character has to be a separator.
+        // Guard against "C:\Foo" matching "C:\FooBar": the next character has to be a separator.
         return path.Length > ancestor.Length
             && (ancestor.EndsWith(Path.DirectorySeparatorChar)
                 || path[ancestor.Length] == Path.DirectorySeparatorChar);
@@ -183,11 +183,11 @@ public static class FolderScanService
     /// Subtree walk. Hidden and system files count toward the size (a total that silently omits them
     /// is wrong), but reparse points never do: following a junction double-counts its target, and a
     /// symlink loop never terminates. Seeding a walk from a list of directories you gathered
-    /// yourself does not get this protection — <see cref="EnumerationOptions.AttributesToSkip"/>
+    /// yourself does not get this protection: <see cref="EnumerationOptions.AttributesToSkip"/>
     /// filters entries found during enumeration, not the root handed to the enumerator.
     /// <para>
     /// IgnoreInaccessible is off on purpose. Turning it on makes .NET swallow a root it cannot open
-    /// without ever consulting <see cref="StatsEnumerator.ContinueOnError"/> — verified against
+    /// without ever consulting <see cref="StatsEnumerator.ContinueOnError"/>, verified against
     /// <c>C:\System Volume Information</c>, which then reports zero entries and zero errors, so an
     /// unreadable folder renders as an empty one. Off, the same failure arrives as an error the
     /// enumerator counts and continues past.

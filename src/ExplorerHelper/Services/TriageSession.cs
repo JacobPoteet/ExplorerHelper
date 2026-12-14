@@ -23,7 +23,7 @@ public sealed class TriageSession
     /// <summary>Every marked file, in no particular order.</summary>
     public IReadOnlyCollection<FileEntry> Marked => _marked.Values;
 
-    /// <summary>How many distinct folders hold marks — what makes a commit cross-folder.</summary>
+    /// <summary>How many distinct folders hold marks: what makes a commit cross-folder.</summary>
     public int FolderCount => _marked.Values
         .Select(FolderOf)
         .Distinct(StringComparer.OrdinalIgnoreCase)

@@ -8,7 +8,7 @@ namespace ExplorerHelper.Models;
 /// </summary>
 public partial class TypeFilter : ObservableObject
 {
-    /// <summary>Match key — equals <see cref="FileEntry.Extension"/> ("Folder", "MP4", "" …).</summary>
+    /// <summary>Match key: equals <see cref="FileEntry.Extension"/> ("Folder", "MP4", "" …).</summary>
     public string Key { get; }
 
     /// <summary>Human-readable label for the checkbox.</summary>

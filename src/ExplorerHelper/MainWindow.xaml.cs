@@ -28,7 +28,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                     break;
                 case nameof(MainViewModel.FolderPath):
                     // Navigation changes the folder without going through MainWindow.LoadFolder.
-                    Title = $"Explorer Helper — {_vm.FolderPath}";
+                    Title = $"Explorer Helper - {_vm.FolderPath}";
                     break;
                 case nameof(MainViewModel.TodayDateFormat):
                 case nameof(MainViewModel.CreatedDateFormat):
@@ -63,7 +63,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     public void LoadFolder(string path)
     {
         _vm.LoadFolder(path);
-        Title = $"Explorer Helper — {path}";
+        Title = $"Explorer Helper - {path}";
     }
 
     // --- Column sorting (issue #4) ---------------------------------------------------
@@ -236,7 +236,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         MarksMoreButton.IsChecked = false;
         var answer = MessageBox.Show(
             this,
-            $"Discard {_vm.PendingMarksSummary}?\n\nNothing on disk changes — only the pending "
+            $"Discard {_vm.PendingMarksSummary}?\n\nNothing on disk changes. Only the pending "
                 + "keep/reject decisions are cleared.",
             "Discard marks",
             MessageBoxButton.YesNo,
@@ -296,7 +296,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     /// <summary>
     /// Reflects the selected file in the rename bar: enables it and shows the extension that
     /// will be preserved. The staged name is intentionally left untouched so it stays sticky
-    /// across files — a run of similar clips is just Enter, Enter, Enter.
+    /// across files: a run of similar clips is just Enter, Enter, Enter.
     /// </summary>
     private void UpdateRenameBar(FileEntry? entry)
     {
@@ -428,7 +428,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             return;
 
         // Release preview handles first. A previewing video keeps the file open, so File.Move
-        // would fail until the media engine's teardown has been pumped through the dispatcher —
+        // would fail until the media engine's teardown has been pumped through the dispatcher:
         // the same handle problem the delete path solves (issue #1). Defer the rename to the
         // next Background pump so the handle is freed before we move the file.
         Preview.Clear();

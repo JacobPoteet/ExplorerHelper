@@ -14,7 +14,7 @@
         Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <ui:FluentWindow.Resources>
         <!--
-          GridView keeps WPF's old Aero (Windows 7) chrome — a gradient column header and a
+          GridView keeps WPF's old Aero (Windows 7) chrome: a gradient column header and a
           bright gradient row selection that light text can't sit on. WPF-UI doesn't retheme
           those, so we fully retemplate both with flat, Fluent-style visuals.
         -->
@@ -151,7 +151,7 @@
                            Icon="{ui:SymbolIcon ArrowDownload24}"
                            Command="{Binding ApplyUpdateCommand}"
                            Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVisibility}}"
-                           ToolTip="A new version is ready — click to update; the app restarts on this folder" />
+                           ToolTip="A new version is ready. Click to update; the app restarts on this folder" />
                 <!-- Pending marks (issue #43): marks survive navigation now, so this stays put
                      while you browse. Without it you can commit a reject made six folders ago.
                      It also carries the commit action: marks are made from the list as often as
@@ -208,7 +208,7 @@
                 <ui:Button Appearance="Primary"
                            Content="Triage" Icon="{ui:SymbolIcon Stack24}"
                            Click="Triage_Click"
-                           ToolTip="Review files one by one — swipe right to keep, left to reject, then commit everything at once" />
+                           ToolTip="Review files one by one: swipe right to keep, left to reject, then commit everything at once" />
                 <Border Width="1" Margin="12,4"
                         Background="{DynamicResource CardStrokeColorDefaultBrush}" />
                 <ui:Button Icon="{ui:SymbolIcon ArrowClockwise24}"
@@ -252,7 +252,7 @@
                                   IsChecked="{Binding CheckForUpdates}" />
                         <TextBlock TextWrapping="Wrap" FontSize="11" Margin="0,4,0,0"
                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                   Text="Looks at the latest GitHub release. When one is newer, an update button appears in the toolbar — one click installs it and restarts the app." />
+                                   Text="Looks at the latest GitHub release. When one is newer, an update button appears in the toolbar, and one click installs it and restarts the app." />
 
                         <Separator Margin="0,12" />
 
@@ -265,7 +265,7 @@
                             <ItemsControl.Template>
                                 <ControlTemplate TargetType="ItemsControl">
                                     <StackPanel>
-                                        <TextBlock Text="No preset buttons yet — add one from the + under the rename box."
+                                        <TextBlock Text="No preset buttons yet. Add one from the + under the rename box."
                                                    TextWrapping="Wrap" FontSize="12"
                                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                    Visibility="{Binding HasItems, RelativeSource={RelativeSource TemplatedParent},
@@ -600,9 +600,9 @@
                             <ui:TextBox x:Name="RenameBox" FontSize="14"
                                         PlaceholderText="Name this file…"
                                         KeyDown="RenameBox_KeyDown"
-                                        ToolTip="Type a name and press Enter — collisions auto-number (Clip, Clip 2, …). Esc returns to the list." />
+                                        ToolTip="Type a name and press Enter. Collisions auto-number (Clip, Clip 2, …). Esc returns to the list." />
                         </DockPanel>
-                        <!-- Quick-use buttons (issue #14): one click drops a preset — or a live date —
+                        <!-- Quick-use buttons (issue #14): one click drops a preset, or a live date,
                              into the box. Scrolls horizontally so any number of buttons fits; the "+"
                              on the far right adds a new one. Dynamic date buttons are styled apart. -->
                         <DockPanel Margin="0,8,0,0" LastChildFill="True">
@@ -629,7 +629,7 @@
                             <ScrollViewer HorizontalScrollBarVisibility="Auto"
                                           VerticalScrollBarVisibility="Disabled">
                                 <StackPanel Orientation="Horizontal">
-                                    <!-- Dynamic buttons: distinct (accent) look — they insert a live date. -->
+                                    <!-- Dynamic buttons: distinct (accent) look: they insert a live date. -->
                                     <ui:Button x:Name="TodayButton" Appearance="Primary"
                                                Icon="{ui:SymbolIcon CalendarLtr24}"
                                                Click="TodayButton_Click"
@@ -670,7 +670,7 @@
                                 <DataTemplate>
                                     <ui:Button Content="{Binding}" Click="PaletteChip_Click"
                                                Margin="0,0,6,6" Padding="10,4" FontSize="12"
-                                               ToolTip="Stage this name — press Enter to apply" />
+                                               ToolTip="Stage this name, then press Enter to apply" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

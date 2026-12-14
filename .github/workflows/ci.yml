@@ -29,8 +29,8 @@ jobs:
         run: ./build.ps1 -Version 0.0.0-ci
 
       # The shell extension is a separate project with no ProjectReference from the app, so the
-      # publish above never touches it. Without this step a compile break there — most likely in
-      # the hand-declared IExplorerCommand vtables — reaches main unnoticed and only surfaces the
+      # publish above never touches it. Without this step a compile break there (most likely in
+      # the hand-declared IExplorerCommand vtables) reaches main unnoticed and only surfaces the
       # next time someone runs packaging/Build-SparsePackage.ps1 (issue #37).
       - name: Build shell extension
         run: dotnet build src/ExplorerHelper.ShellExtension/ExplorerHelper.ShellExtension.csproj -c Release --nologo
