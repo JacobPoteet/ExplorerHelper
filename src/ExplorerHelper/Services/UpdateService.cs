@@ -52,7 +52,7 @@ public static class UpdateService
 
     /// <summary>
     /// Returns the latest release if it is newer than the running version, else null.
-    /// Never throws — offline, rate-limited, or malformed responses all read as "no update".
+    /// Never throws: offline, rate-limited, or malformed responses all read as "no update".
     /// </summary>
     public static async Task<UpdateInfo?> CheckForUpdateAsync(CancellationToken ct = default)
     {
@@ -92,14 +92,14 @@ public static class UpdateService
         }
         catch
         {
-            // The update check must never surface an error — it just means no update news today.
+            // The update check must never surface an error; it just means no update news today.
             return null;
         }
     }
 
     /// <summary>
     /// True when this exe is running out of the folder the installer's uninstall entry points
-    /// at — i.e. an installed copy that the silent installer can safely replace in place.
+    /// at, i.e. an installed copy that the silent installer can safely replace in place.
     /// </summary>
     public static bool IsInstalledCopy()
     {
@@ -151,7 +151,7 @@ public static class UpdateService
     /// Hands off to the downloaded installer and returns; the caller must shut the app down
     /// immediately afterwards. A hidden cmd waits ~2 s for our exit, runs the installer
     /// silently (/CLOSEAPPLICATIONS mops up any straggling file locks via the Restart
-    /// Manager), then relaunches the updated exe — with the current folder, so the user
+    /// Manager), then relaunches the updated exe, with the current folder, so the user
     /// lands back where they were.
     /// </summary>
     public static void ApplyUpdate(string installerPath, string? folderToReopen)

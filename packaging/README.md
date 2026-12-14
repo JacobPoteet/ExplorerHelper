@@ -1,7 +1,7 @@
 # Windows 11 top-level context menu (sparse MSIX)
 
 This folder builds a **sparse MSIX package** that adds Explorer Helper's **“Clean this folder”**
-entry to the *top level* of the Windows 11 right-click menu (no “Show more options” detour) —
+entry to the *top level* of the Windows 11 right-click menu (no “Show more options” detour),
 issue [#11](https://github.com/JacobPoteet/ExplorerHelper/issues/11).
 
 The classic per-user registry entry (from the installer or the in-app **Add context menu** button)
@@ -11,7 +11,7 @@ still works and needs none of this. This package is the modern Win11 path.
 
 | Piece | Role |
 | --- | --- |
-| [`src/ExplorerHelper.ShellExtension`](../src/ExplorerHelper.ShellExtension) | A COM `IExplorerCommand` handler. Windows shows its title and calls `Invoke`, which launches `ExplorerHelper.exe` on the clicked folder. Built with `EnableComHosting`, so the output includes `ExplorerHelper.ShellExtension.comhost.dll` — the native in-proc COM server Windows loads. |
+| [`src/ExplorerHelper.ShellExtension`](../src/ExplorerHelper.ShellExtension) | A COM `IExplorerCommand` handler. Windows shows its title and calls `Invoke`, which launches `ExplorerHelper.exe` on the clicked folder. Built with `EnableComHosting`, so the output includes `ExplorerHelper.ShellExtension.comhost.dll`, the native in-proc COM server Windows loads. |
 | [`AppxManifest.xml`](AppxManifest.xml) | Declares the package identity, registers the COM server (`windows.comServer` → the comhost DLL), and attaches the verb to `Directory` and `Directory\Background` via `windows.fileExplorerContextMenus`. |
 | [`Build-SparsePackage.ps1`](Build-SparsePackage.ps1) | Publishes the payload, packs the signed `.msix`, creates/uses a self-signed cert, and (optionally) installs. |
 
@@ -22,10 +22,10 @@ folder on disk, referenced through `uap10:AllowExternalContent`.
 ## Prerequisites
 
 - **Windows 11** (the top-level menu API is `desktop5`; on Windows 10 the entry falls back into the classic menu).
-- **.NET SDK 8+** — to build/publish. COM hosting does **not** support self-contained output, so the
+- **.NET SDK 8+**: to build/publish. COM hosting does **not** support self-contained output, so the
   payload is framework-dependent: the **.NET 8 Desktop Runtime** must be installed on the target machine
   (`winget install Microsoft.DotNet.DesktopRuntime.8`).
-- **Windows 10/11 SDK** — provides `makeappx.exe` and `signtool.exe`
+- **Windows 10/11 SDK**: provides `makeappx.exe` and `signtool.exe`
   (`winget install Microsoft.WindowsSDK.10.0.26100` or any recent version). The script auto-locates them.
 
 ## Build and install
@@ -73,7 +73,7 @@ Add-AppxPackage -Path ..\artifacts\ExplorerHelper-Sparse-<version>.msix -Externa
 - **CLSID.** The `Clsid` in the manifest verbs must match `ExplorerHelperCommand`'s `[Guid]`
   (`21E1DA0A-3D1D-4678-B6F5-60FFE2D6C26B`). Change one, change the other.
 - **Menu didn't update?** Restart Explorer (`taskkill /f /im explorer.exe & start explorer.exe`) or sign out/in.
-- The `Images\*.png` logos are simple placeholders — replace them with real branding before shipping.
+- The `Images\*.png` logos are simple placeholders; replace them with real branding before shipping.
 - This packaging flow is intentionally kept out of the main `build.ps1`/CI, which continue to produce the
   zero-dependency self-contained installer. It requires SDK tooling and signing that don't belong in the
   standard release pipeline.

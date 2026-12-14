@@ -9,7 +9,7 @@ namespace ExplorerHelper;
 /// screen's Commit button and the toolbar's pending-marks pill.
 /// <para>
 /// Marks live in the session and are made from the list as often as from the deck, so committing
-/// can't be something only the deck knows how to do — that left the list able to discard marks
+/// can't be something only the deck knows how to do: that left the list able to discard marks
 /// but never commit them. <see cref="CommitDialog"/> was already independent of the deck (it takes
 /// a per-folder summary and a totals callback, nothing else); only the call site was trapped there.
 /// </para>
@@ -19,7 +19,7 @@ public static class TriageCommitFlow
     /// <summary>
     /// Confirms the commit and, if the user goes ahead, applies it. Returns false when the dialog
     /// was cancelled. <paramref name="clearPreview"/> releases the caller's preview handles and
-    /// <paramref name="committed"/> runs after the commit — both on the UI thread.
+    /// <paramref name="committed"/> runs after the commit, both on the UI thread.
     /// </summary>
     public static bool Run(
         MainViewModel vm,

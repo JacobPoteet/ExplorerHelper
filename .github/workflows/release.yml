@@ -15,7 +15,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 9.0.x
+          global-json-file: global.json
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y

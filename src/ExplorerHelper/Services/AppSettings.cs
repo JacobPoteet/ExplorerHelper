@@ -7,7 +7,7 @@ namespace ExplorerHelper.Services;
 /// <summary>
 /// User preferences that outlive a single window: the quick-rename preset buttons and the
 /// date formats used by the two dynamic date buttons (issue #14). Persisted as JSON under
-/// <c>%APPDATA%\ExplorerHelper\settings.json</c> — per-user, no admin required, and forgiving
+/// <c>%APPDATA%\ExplorerHelper\settings.json</c>, per-user, no admin required, and forgiving
 /// of a missing or corrupt file (falls back to defaults so the app always starts).
 /// </summary>
 public sealed class AppSettings
@@ -72,7 +72,7 @@ public sealed class AppSettings
         }
         catch
         {
-            // A corrupt or unreadable settings file must never block startup — fall back to defaults.
+            // A corrupt or unreadable settings file must never block startup; fall back to defaults.
         }
         return new AppSettings();
     }

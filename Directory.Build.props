@@ -16,4 +16,10 @@
     <Version>0.6.0</Version>
   </PropertyGroup>
 
+  <!-- Shared by every project, the tests included. A warning fails the build, here and in CI. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
 </Project>

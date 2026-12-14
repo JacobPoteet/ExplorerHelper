@@ -19,7 +19,7 @@ public partial class FileEntry : ObservableObject
     public bool IsReparsePoint { get; }
     public DateTime Modified { get; }
 
-    /// <summary>When the file/folder was created — used by the dynamic "created date" quick button.</summary>
+    /// <summary>When the file/folder was created, used by the dynamic "created date" quick button.</summary>
     public DateTime Created { get; }
 
     [ObservableProperty]
@@ -53,7 +53,7 @@ public partial class FileEntry : ObservableObject
     [NotifyPropertyChangedFor(nameof(ItemsDisplay))]
     private bool _isScanning;
 
-    /// <summary>Triage decision (keep/reject) — session-only; applied to disk on commit.</summary>
+    /// <summary>Triage decision (keep/reject), session-only; applied to disk on commit.</summary>
     [ObservableProperty]
     private TriageFlag _flag;
 
@@ -72,7 +72,7 @@ public partial class FileEntry : ObservableObject
     /// <summary>
     /// Reflects a rename that already happened on disk, keeping the entry in place in the
     /// list (no re-sort) so a review-and-rename pass doesn't shuffle items around.
-    /// The thumbnail and size are unchanged — only the location changes.
+    /// The thumbnail and size are unchanged, only the location changes.
     /// </summary>
     public void UpdatePath(string newFullPath)
     {
@@ -162,7 +162,7 @@ public partial class FileEntry : ObservableObject
     }
 
     /// <summary>Type shown in the Type column and used as the file-type filter key label.</summary>
-    public string TypeDisplay => IsDirectory ? "Folder" : Extension.Length == 0 ? "—" : Extension;
+    public string TypeDisplay => IsDirectory ? "Folder" : Extension.Length == 0 ? "File" : Extension;
 
     public static string FormatSize(long bytes)
     {

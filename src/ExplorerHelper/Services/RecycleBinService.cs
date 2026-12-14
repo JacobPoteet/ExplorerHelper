@@ -5,7 +5,7 @@ namespace ExplorerHelper.Services;
 
 /// <summary>
 /// Deletes files via the shell so they go to the Recycle Bin instead of being
-/// permanently removed — a cleanup tool should always leave an undo path.
+/// permanently removed; a cleanup tool should always leave an undo path.
 ///
 /// Uses <c>IFileOperation</c> (the modern replacement for <c>SHFileOperation</c>) so we can
 /// capture each item's exact location inside the Recycle Bin. That captured path lets the
@@ -26,7 +26,7 @@ public static class RecycleBinService
     }
 
     /// <summary>
-    /// Sends a single path to the Recycle Bin. Never throws — a path that vanished between
+    /// Sends a single path to the Recycle Bin. Never throws: a path that vanished between
     /// enumeration and delete (removed in Explorer, SD card pulled, share dropped) comes back as
     /// <see cref="RecycleResult.Failed"/> so callers can count it instead of unwinding a batch.
     /// </summary>
@@ -92,7 +92,7 @@ public static class RecycleBinService
         if (metadataPath is not null && File.Exists(metadataPath))
         {
             try { File.Delete(metadataPath); }
-            catch { /* best effort — a leftover $I is harmless */ }
+            catch { /* best effort: a leftover $I is harmless */ }
         }
         return true;
     }
@@ -128,7 +128,7 @@ public static class RecycleBinService
         public int PostDeleteItem(uint dwFlags, IShellItem psiItem, int hrDelete, IShellItem? psiNewlyCreated)
         {
             if (hrDelete < 0)
-                return 0; // failed HRESULT — leave Deleted false
+                return 0; // failed HRESULT: leave Deleted false
 
             Deleted = true;
             if (psiNewlyCreated is not null)

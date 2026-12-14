@@ -8,7 +8,7 @@ namespace ExplorerHelper.ShellExtension;
 /// The Windows 11 top-level context-menu command (issue #11). Windows loads this class as an
 /// <c>IExplorerCommand</c> through the COM server declared in the sparse MSIX package, shows
 /// "Clean this folder" on folders and folder backgrounds, and calls <see cref="Invoke"/> when
-/// clicked — which launches ExplorerHelper.exe pointed at that folder.
+/// clicked, which launches ExplorerHelper.exe pointed at that folder.
 ///
 /// The CLSID here must match the one in the AppxManifest.xml verb declaration.
 /// </summary>
@@ -79,7 +79,7 @@ public sealed class ExplorerHelperCommand : IExplorerCommand
         }
         catch
         {
-            // Swallow — a shell extension must not crash the shell.
+            // Swallow: a shell extension must not crash the shell.
         }
         return S_OK;
     }

@@ -21,9 +21,14 @@ in `App.xaml.cs` via `ApplicationAccentColorManager`, so changing brand colors m
 
 ## Build / run / test
 
+Run dotnet from PowerShell. `global.json` pins the .NET 9 SDK (any feature band from 9.0.100);
+the projects target `net8.0-windows`, so the tests need the .NET 8 desktop runtime too.
+`Directory.Build.props` turns warnings into errors.
+
 ```powershell
-# Build both projects (dotnet 9 SDK on CI, but the target is net8.0-windows)
-dotnet build ExplorerHelper.sln -c Debug
+# Build and test everything, as CI does
+dotnet build ExplorerHelper.sln -c Release
+dotnet test ExplorerHelper.sln -c Release
 
 # Run: the first existing directory in args is the folder to open; with none, a folder picker shows
 dotnet run --project src/ExplorerHelper -- "C:\some\folder"
@@ -38,16 +43,24 @@ src/ExplorerHelper/bin/Debug/net8.0-windows/ExplorerHelper.exe "C:\some\folder"
 # Cut a release in two steps (see "Cutting a release"): a bump PR, then the tag.
 ./release.ps1 -Version 0.7.0
 ./release.ps1 -Version 0.7.0 -Tag
+
+# Install the current checkout for Jacob: no release, no version bump
+powershell -ExecutionPolicy Bypass -File tools/install-local.ps1
 ```
 
-There is **no test project**. See "Verify a change".
+`tools/install-local.ps1` publishes into `%LOCALAPPDATA%\Programs\ExplorerHelper` (the installer's
+folder), writes the same HKCU context-menu keys and Start menu shortcut, and records the commit in
+`install.txt`. It refuses while the app runs and never touches settings. `gitview.toml` lists the
+Release build, test, install and zip tasks for GitView.
 
 ## Architecture: where things live
 
-Two projects. `src/ExplorerHelper` is the app; `src/ExplorerHelper.ShellExtension` is a separate
+Two projects plus tests. `src/ExplorerHelper` is the app; `src/ExplorerHelper.ShellExtension` is a separate
 x64, framework-dependent COM handler (`IExplorerCommand`) used only by the optional Windows 11
 sparse MSIX (issue #11); see `packaging/README.md`. No `ProjectReference` links them; the CLSID
 in `ExplorerHelperCommand`'s `[Guid]` and in `AppxManifest.xml` is the whole contract.
+`tests/ExplorerHelper.Tests` (xUnit) references the app and covers logic that needs no window:
+`TriageSession`, `PreviewSizing`, `ExecutableInfo`.
 
 Inside `src/ExplorerHelper`:
 
@@ -65,14 +78,20 @@ Inside `src/ExplorerHelper`:
   side effects are wired.
 - `Controls/PreviewPane.xaml(.cs)`: the preview surface (image / video+audio via `MediaElement`
   / PDF via WebView2 / generic shell thumbnail) **and** the video scrub timeline. Shared by the
-  main window and the triage card.
+  main window and the triage card. Images decode on a worker thread; `Show(entry, autoplay: false)`
+  opens media paused and `Activate()` starts it. Every async result checks a request counter
+  that `Show` and `Clear` bump, so a late decode never lands on the wrong file.
+- `Controls/PreviewSizing.cs`: the pure sizing rules (icon and caption size, compact deck, stamp
+  scale, review tile width) that let the deck and review work from a small window to full screen.
 - `Controls/TriageView.xaml(.cs)`: the full-screen swipe/keep/reject overlay + review screen.
-  Hosts its own `PreviewPane` (`CardPreview`).
+  The card holds two `PreviewPane`s, `_front` on show and `_back` loading the next card while
+  hidden; `ShowCard` swaps them when the next card arrives. `ClearPreviews` releases both.
 - `Services/`: `AppSettings` (JSON persistence), `ContextMenuRegistrar` (registry entries),
   `RecycleBinService`, `ShellThumbnailService` (shell thumbnails), `ShellPropertyService`
   (media metadata via the shell property store), `UpdateService` (self-update from GitHub releases),
   `FolderScanService` (folder item counts and subtree sizes), `TriageSession` (keep/reject marks,
-  keyed by path so they outlive the folder they were made in).
+  keyed by path so they outlive the folder they were made in), `ExecutableInfo` (the
+  description, publisher and version line a program's version resource gives).
 - `Models/`: `FileEntry` (the list item), `TriageFlag`, `TypeFilter`, and `PreviewDetail.cs`,
   which holds three types: `PreviewDetailRow`, `PreviewDetailToggle`, and the `PreviewDetailKinds`
   catalogue (the key list plus `DefaultEnabled`, which turns on 7 of the 9 details).
@@ -91,8 +110,8 @@ Subsystem rules live in `.claude/rules/` and load with the files they cover: `sh
   file open, so `Preview.Clear()` then `Dispatcher.BeginInvoke(DispatcherPriority.Background, …)`
   is used before delete/rename/move so the handle is freed first (issue #1). Follow this pattern
   for any new code that mutates a file that might be previewing. `DeleteSelected`,
-  `ApplyQuickRename`, and `TriageView.Commit_Click` all do; `MainWindow.RenameSelected` (F2) is a
-  known gap (issue #31). The failure mode is a hang or an in-use error, not an exception you'll
+  `ApplyQuickRename`, `RenameSelected` (F2) and `TriageView.Commit_Click` all do. The triage card
+  preloads the next file, so it holds two handles; clear both with `ClearPreviews`. The failure mode is a hang or an in-use error, not an exception you'll
   see in a stack trace. Navigation is covered centrally: `MainViewModel.FolderChanging` fires
   before every folder switch and `MainWindow` clears the preview on it, so command-bound toolbar
   buttons and code-behind paths both release handles without each remembering to.
@@ -117,16 +136,18 @@ Subsystem rules live in `.claude/rules/` and load with the files they cover: `sh
 
 ## Verify a change
 
-There is no test project. Build (`dotnet build ExplorerHelper.sln -c Debug`), then for a visual or
-UI change tell Jacob which screen and control to look at and what he should see, and let him review
-it in the running app. Do not launch, drive or screenshot the app unless he asks, and never stop
+Run `dotnet build ExplorerHelper.sln -c Release` and `dotnet test ExplorerHelper.sln -c Release`.
+For a visual or UI change, render the control off-screen to a PNG from a scratch harness (a
+throwaway WPF exe that loads `App` resources, hosts the control in a window at negative
+coordinates, and saves a `RenderTargetBitmap`), then tell Jacob which screen and control to look at
+and what he should see, and let him review it in the running app. Do not launch, drive or screenshot the app unless he asks, and never stop
 or restart a copy he has running. When he asks, `.claude/rules/ui-verification.md` and
 `tools/Capture-Window.ps1` cover driving and capturing the window.
 
 ## CI
 
-`.github/workflows/ci.yml` runs `build.ps1 -Version 0.0.0-ci` on `windows-latest` and uploads the
-zip. That publish targets `src/ExplorerHelper/ExplorerHelper.csproj` by path and there's no
+`.github/workflows/ci.yml` runs `build.ps1 -Version 0.0.0-ci` on `windows-latest`, runs the tests,
+and uploads the zip. A new push to a PR cancels its older run. That publish targets `src/ExplorerHelper/ExplorerHelper.csproj` by path and there's no
 `ProjectReference` between the projects, so a second step builds
 `ExplorerHelper.ShellExtension` explicitly; without it a break in the extension's hand-declared
 COM vtables reaches `main` unnoticed (issue #37). `release.yml` fires on `v*` tags, checks the

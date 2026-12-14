@@ -1,0 +1,24 @@
+# Tasks GitView shows for this repository (only `name` and `command` are read).
+# GitView guesses bare `dotnet build` and `dotnet test` from the solution, plus a run task
+# for the app. The build and test tasks below add `-c Release`, the configuration CI uses.
+# The install and publish tasks have no guess.
+
+[[task]]
+name = "build"
+command = "dotnet build ExplorerHelper.sln -c Release"
+
+[[task]]
+name = "test"
+command = "dotnet test ExplorerHelper.sln -c Release"
+
+[[task]]
+name = "install"
+command = "powershell -ExecutionPolicy Bypass -File tools/install-local.ps1"
+
+[[task]]
+name = "install and launch"
+command = "powershell -ExecutionPolicy Bypass -File tools/install-local.ps1 -Launch"
+
+[[task]]
+name = "publish zip"
+command = "powershell -ExecutionPolicy Bypass -File build.ps1"
