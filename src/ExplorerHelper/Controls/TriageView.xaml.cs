@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using ExplorerHelper.Models;
 using ExplorerHelper.ViewModels;
 
@@ -27,15 +29,57 @@ public partial class TriageView : UserControl
     private bool _animating;
     private Point _dragStart;
 
+    // The card's two preview panes: _front is on show, _back holds the next card, loaded
+    // while hidden so advancing is a swap rather than a cold load.
+    private PreviewPane _front = null!;
+    private PreviewPane _back = null!;
+
     /// <summary>Raised when the overlay should close (Exit, Esc, or after a commit).</summary>
     public event EventHandler? CloseRequested;
+
+    public static readonly DependencyProperty PileTileWidthProperty = DependencyProperty.Register(
+        nameof(PileTileWidth), typeof(double), typeof(TriageView), new PropertyMetadata(150.0));
+
+    public static readonly DependencyProperty PileThumbHeightProperty = DependencyProperty.Register(
+        nameof(PileThumbHeight), typeof(double), typeof(TriageView), new PropertyMetadata(100.0));
+
+    /// <summary>Width of one review-pile tile, set so the tiles fill the pile at any window size.</summary>
+    public double PileTileWidth
+    {
+        get => (double)GetValue(PileTileWidthProperty);
+        set => SetValue(PileTileWidthProperty, value);
+    }
+
+    /// <summary>Height of a pile tile's thumbnail, two thirds of its width.</summary>
+    public double PileThumbHeight
+    {
+        get => (double)GetValue(PileThumbHeightProperty);
+        set => SetValue(PileThumbHeightProperty, value);
+    }
 
     public TriageView()
     {
         InitializeComponent();
 
-        // Swiping the card owns the mouse here, so a scrub slider can't coexist (issue #19).
-        CardPreview.EnableVideoTimeline = false;
+        _front = CardPreviewA;
+        _back = CardPreviewB;
+        foreach (var pane in new[] { CardPreviewA, CardPreviewB })
+        {
+            // Swiping the card owns the mouse here, so a scrub slider can't coexist (issue #19).
+            pane.EnableVideoTimeline = false;
+            pane.ContentChanged += (s, _) =>
+            {
+                if (ReferenceEquals(s, _front))
+                    FitCardToContent();
+            };
+        }
+    }
+
+    /// <summary>Releases every file handle both card panes hold (issue #1).</summary>
+    private void ClearPreviews()
+    {
+        CardPreviewA.Clear();
+        CardPreviewB.Clear();
     }
 
     /// <summary>
@@ -70,7 +114,7 @@ public partial class TriageView : UserControl
 
     private void Close()
     {
-        CardPreview.Clear();
+        ClearPreviews();
         Visibility = Visibility.Collapsed;
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }
@@ -108,16 +152,68 @@ public partial class TriageView : UserControl
         ProgressText.Text = $"File {_index + 1} of {_deck.Count}";
         CardName.Text = entry.Name;
         CardDetail.Text = $"{entry.Extension} · {entry.SizeDisplay} · modified {entry.ModifiedDisplay}";
-        CardPreview.Show(entry);
+
+        if (ReferenceEquals(_back.Entry, entry))
+        {
+            // The next card was loaded out of sight: bring it forward and start it playing.
+            (_front, _back) = (_back, _front);
+            _front.Visibility = Visibility.Visible;
+            _back.Visibility = Visibility.Hidden;
+            _front.Activate();
+        }
+        else if (!ReferenceEquals(_front.Entry, entry))
+        {
+            _front.Show(entry);
+        }
+        FitCardToContent();
 
         var next = _index + 1 < _deck.Count ? _deck[_index + 1] : null;
         NextCardHint.Visibility = next is null ? Visibility.Collapsed : Visibility.Visible;
         NextCardThumb.Source = next?.Thumbnail;
+        PreloadNext(next);
+    }
+
+    /// <summary>
+    /// Loads the next card into the hidden pane once the current one has drawn, so the swipe
+    /// after this one lands on a finished preview instead of a blank card filling in (the
+    /// flicker you saw when triaging fast). A video opens paused and silent until it's in front.
+    /// </summary>
+    private void PreloadNext(FileEntry? next)
+    {
+        if (ReferenceEquals(_back.Entry, next))
+            return;
+        _back.Clear(); // the old front: let go of its file before the next one opens
+        if (next is null)
+            return;
+        var back = _back;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            // Skip if the deck moved on (or the overlay closed) before this ran.
+            if (ReferenceEquals(back, _back) && Visibility == Visibility.Visible
+                && Current is { } current && _index + 1 < _deck.Count
+                && ReferenceEquals(_deck[_index + 1], next) && !ReferenceEquals(current, next))
+                back.Show(next, autoplay: false);
+        });
+    }
+
+    /// <summary>
+    /// A photo or a video gets the whole card area. A file shown as an icon and caption gets a
+    /// card the size it would have in a modest window, centred, rather than a full-screen slab
+    /// with a speck in the middle; its caption is in the pane, so the card's own is hidden.
+    /// </summary>
+    private void FitCardToContent()
+    {
+        var captionOnly = _front.IsCaptionOnly;
+        Card.MaxWidth = captionOnly ? PreviewSizing.CompactCardMaxWidth : double.PositiveInfinity;
+        Card.MaxHeight = captionOnly ? PreviewSizing.CompactCardMaxHeight : double.PositiveInfinity;
+        NextCardHint.MaxWidth = captionOnly ? PreviewSizing.CompactCardMaxWidth - 64 : double.PositiveInfinity;
+        NextCardHint.MaxHeight = captionOnly ? PreviewSizing.CompactCardMaxHeight : double.PositiveInfinity;
+        CardCaption.Visibility = captionOnly ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ShowDone()
     {
-        CardPreview.Clear();
+        ClearPreviews();
         Card.Visibility = Visibility.Collapsed;
         NextCardHint.Visibility = Visibility.Collapsed;
         DeckButtons.Visibility = Visibility.Collapsed;
@@ -333,7 +429,7 @@ public partial class TriageView : UserControl
 
     private void ShowReviewState()
     {
-        CardPreview.Clear(); // a playing video must not keep running under the review screen
+        ClearPreviews(); // a playing video must not keep running under the review screen
         DeckPanel.Visibility = Visibility.Collapsed;
         ReviewPanel.Visibility = Visibility.Visible;
         RefreshReviewState();
@@ -374,12 +470,72 @@ public partial class TriageView : UserControl
             Process.Start(new ProcessStartInfo(entry.FullPath) { UseShellExecute = true });
     }
 
+    // --- Sizing -----------------------------------------------------------------------
+
+    private bool? _compact;
+
+    /// <summary>
+    /// In a small window the deck gives its room to the card: smaller round buttons, tighter
+    /// margins, and no shortcut line. At full size everything returns to the designed sizes.
+    /// </summary>
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var compact = PreviewSizing.IsCompactDeck(ActualWidth, ActualHeight);
+        if (compact == _compact)
+            return;
+        _compact = compact;
+
+        SizeRound(RejectButton, compact ? 52 : 68, compact ? 20 : 26);
+        SizeRound(KeepButton, compact ? 52 : 68, compact ? 20 : 26);
+        SizeRound(RewindButton, compact ? 38 : 48, compact ? 15 : 18);
+        SizeRound(SkipButton, compact ? 38 : 48, compact ? 15 : 18);
+        var gap = compact ? 12 : 20;
+        RejectButton.Margin = KeepButton.Margin = SkipButton.Margin = new Thickness(gap, 0, 0, 0);
+        ShortcutHint.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        DeckButtons.Margin = compact ? new Thickness(0, 6, 0, 8) : new Thickness(0, 10, 0, 12);
+        CardArea.Margin = compact ? new Thickness(8, 0, 8, 0) : new Thickness(24, 4, 24, 4);
+        Card.Margin = compact ? new Thickness(8, 6, 8, 6) : new Thickness(24, 12, 24, 12);
+        NextCardHint.Margin = compact ? new Thickness(32, 20, 32, 0) : new Thickness(56, 32, 56, 0);
+
+        static void SizeRound(Wpf.Ui.Controls.Button button, double size, double font)
+        {
+            button.Width = button.Height = size;
+            button.CornerRadius = new CornerRadius(size / 2);
+            button.FontSize = font;
+        }
+    }
+
+    /// <summary>The KEEP and REJECT stamps scale with the card, so they never overrun a small one.</summary>
+    private void Card_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var k = PreviewSizing.StampScale(Card.ActualWidth);
+        KeepStamp.LayoutTransform = new ScaleTransform(k, k);
+        RejectStamp.LayoutTransform = new ScaleTransform(k, k);
+        KeepStamp.Margin = new Thickness(96 * k, 72 * k, 0, 0);
+        RejectStamp.Margin = new Thickness(0, 72 * k, 96 * k, 0);
+    }
+
+    /// <summary>
+    /// Sizes the pile tiles so they fill each pile edge to edge: more columns as the window
+    /// grows, rather than a fixed 132 px column with the rest of the pile left empty.
+    /// </summary>
+    private void PileScroll_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Both piles share one tile size so they line up. Leave room for the scrollbar.
+        var available = Math.Min(KeepScroll.ActualWidth, RejectScroll.ActualWidth) - 18;
+        var width = PreviewSizing.PileTileWidth(available);
+        if (Math.Abs(width - PileTileWidth) < 0.5)
+            return;
+        PileTileWidth = width;
+        PileThumbHeight = Math.Round(width * 2 / 3);
+    }
+
     // --- Commit -----------------------------------------------------------------------
 
     private void Commit_Click(object sender, RoutedEventArgs e)
     {
         // The dialog, the handle release and the commit itself are shared with the toolbar's
         // pending-marks pill; the overlay only adds closing itself afterwards.
-        TriageCommitFlow.Run(_vm, Window.GetWindow(this)!, CardPreview.Clear, Close);
+        TriageCommitFlow.Run(_vm, Window.GetWindow(this)!, ClearPreviews, Close);
     }
 }

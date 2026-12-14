@@ -5,7 +5,8 @@
              xmlns:controls="clr-namespace:ExplorerHelper.Controls"
              Background="{DynamicResource ApplicationBackgroundBrush}"
              Focusable="True"
-             PreviewKeyDown="Root_PreviewKeyDown">
+             PreviewKeyDown="Root_PreviewKeyDown"
+             SizeChanged="Root_SizeChanged">
     <UserControl.Resources>
         <!-- Folder heading in the review piles. Only rendered once marks span more than one
              folder: MainViewModel adds and removes the grouping to match (issue #43). -->
@@ -29,20 +30,26 @@
             </Setter>
         </Style>
 
-        <!-- Small thumbnail card used by both pile grids -->
+        <!-- Thumbnail tile used by both pile grids. Its width comes from PileTileWidth, which
+             TriageView sets so the tiles fill the pile edge to edge at any window size. -->
         <DataTemplate x:Key="PileItemTemplate">
-            <Border Width="132" Margin="4" Padding="6" CornerRadius="6"
+            <Border Width="{Binding PileTileWidth, RelativeSource={RelativeSource AncestorType=controls:TriageView}}"
+                    Margin="4" Padding="8" CornerRadius="6"
                     Background="{DynamicResource ControlFillColorSecondaryBrush}"
                     MouseLeftButtonDown="PileItem_MouseLeftButtonDown"
                     ToolTip="{Binding Name}">
                 <StackPanel>
-                    <Border Height="84" CornerRadius="4"
+                    <Border Height="{Binding PileThumbHeight, RelativeSource={RelativeSource AncestorType=controls:TriageView}}"
+                            CornerRadius="4"
                             Background="{DynamicResource ControlFillColorDefaultBrush}">
-                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2" />
+                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="4"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
                     </Border>
-                    <TextBlock Text="{Binding Name}" FontSize="11" Margin="0,6,0,0"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding SizeDisplay}" FontSize="10"
+                    <!-- Two lines of name before the ellipsis; the tooltip has the rest. -->
+                    <TextBlock Text="{Binding Name}" FontSize="12" Margin="0,6,0,0"
+                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                               Height="32" />
+                    <TextBlock Text="{Binding SizeDisplay}" FontSize="11"
                                Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
                         <ui:Button Content="⇄" FontSize="11" Padding="7,2"
@@ -101,9 +108,9 @@
             </DockPanel>
 
             <!-- Card area -->
-            <Grid Grid.Row="1" Margin="24,4">
-                <!-- Static peek at the next card, behind the live one (deliberately not a
-                     second PreviewPane — one live video/PDF handle at a time is enough). -->
+            <Grid x:Name="CardArea" Grid.Row="1" Margin="24,4">
+                <!-- Static peek at the next card, behind the live one. The next file's real
+                     preview loads out of sight in the card's second PreviewPane. -->
                 <Border x:Name="NextCardHint" Margin="56,32,56,0" Opacity="0.12"
                         Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
@@ -114,6 +121,7 @@
                 </Border>
 
                 <Border x:Name="Card" Margin="24,12"
+                        SizeChanged="Card_SizeChanged"
                         Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1" CornerRadius="16"
@@ -133,15 +141,19 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <controls:PreviewPane x:Name="CardPreview" Grid.Row="0" />
+                        <!-- Two panes take turns: one on show, the other loading the next card
+                             while hidden, so a quick swipe lands on a preview that is already
+                             there. TriageView swaps them on every advance. -->
+                        <controls:PreviewPane x:Name="CardPreviewA" Grid.Row="0" />
+                        <controls:PreviewPane x:Name="CardPreviewB" Grid.Row="0" Visibility="Hidden" />
 
-                        <Border Grid.Row="1" Padding="16,10"
+                        <Border x:Name="CardCaption" Grid.Row="1" Padding="16,10"
                                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,1,0,0">
                             <StackPanel MaxWidth="720" HorizontalAlignment="Center">
                                 <TextBlock x:Name="CardName" FontSize="16" FontWeight="SemiBold"
-                                           TextAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" />
+                                           TextAlignment="Center" TextWrapping="Wrap"
+                                           TextTrimming="CharacterEllipsis" MaxHeight="46" />
                                 <TextBlock x:Name="CardDetail" FontSize="12" Margin="0,2,0,0"
                                            TextAlignment="Center"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -150,6 +162,7 @@
 
                         <!-- Dating-app stamps: fade in as the card is dragged -->
                         <Border x:Name="KeepStamp" Grid.Row="0" Opacity="0" Margin="96,72,0,0"
+                                IsHitTestVisible="False"
                                 HorizontalAlignment="Left" VerticalAlignment="Top"
                                 BorderBrush="{StaticResource KeepBrush}" BorderThickness="6" CornerRadius="10"
                                 Background="{StaticResource KeepFillBrush}"
@@ -163,6 +176,7 @@
                             <TextBlock Text="KEEP" Foreground="{StaticResource KeepBrush}" FontSize="60" FontWeight="Bold" />
                         </Border>
                         <Border x:Name="RejectStamp" Grid.Row="0" Opacity="0" Margin="0,72,96,0"
+                                IsHitTestVisible="False"
                                 HorizontalAlignment="Right" VerticalAlignment="Top"
                                 BorderBrush="{StaticResource RejectBrush}" BorderThickness="6" CornerRadius="10"
                                 Background="{StaticResource RejectFillBrush}"
@@ -206,26 +220,27 @@
             <!-- Action buttons + hints -->
             <StackPanel x:Name="DeckButtons" Grid.Row="2" Margin="0,10,0,12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <ui:Button Content="↶" Width="48" Height="48" CornerRadius="24" FontSize="18"
+                    <ui:Button x:Name="RewindButton" Content="↶" Width="48" Height="48" CornerRadius="24" FontSize="18"
                                VerticalAlignment="Center" Click="Rewind_Click"
                                ToolTip="Rewind — back up one card and clear its mark (Backspace)" />
-                    <ui:Button Content="✗" Width="68" Height="68" CornerRadius="34" FontSize="26"
+                    <ui:Button x:Name="RejectButton" Content="✗" Width="68" Height="68" CornerRadius="34" FontSize="26"
                                Margin="20,0,0,0" FontWeight="Bold"
                                Foreground="{StaticResource RejectBrush}"
                                Background="{StaticResource RejectFillBrush}"
                                BorderBrush="{StaticResource RejectStrokeBrush}"
                                Click="Reject_Click" ToolTip="Reject (←) — recycled when you commit" />
-                    <ui:Button Content="✓" Width="68" Height="68" CornerRadius="34" FontSize="26"
+                    <ui:Button x:Name="KeepButton" Content="✓" Width="68" Height="68" CornerRadius="34" FontSize="26"
                                Margin="20,0,0,0" FontWeight="Bold"
                                Foreground="{StaticResource KeepBrush}"
                                Background="{StaticResource KeepFillBrush}"
                                BorderBrush="{StaticResource KeepStrokeBrush}"
                                Click="Keep_Click" ToolTip="Keep (→)" />
-                    <ui:Button Content="⏭" Width="48" Height="48" CornerRadius="24" FontSize="18"
+                    <ui:Button x:Name="SkipButton" Content="⏭" Width="48" Height="48" CornerRadius="24" FontSize="18"
                                Margin="20,0,0,0" VerticalAlignment="Center" Click="Skip_Click"
                                ToolTip="Skip for now (↓) — decide later" />
                 </StackPanel>
-                <TextBlock Text="← reject · → keep · ↓ skip · Backspace rewind · Enter open · Esc exit"
+                <TextBlock x:Name="ShortcutHint"
+                           Text="← reject · → keep · ↓ skip · Backspace rewind · Enter open · Esc exit"
                            HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="11"
                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
             </StackPanel>
@@ -277,7 +292,9 @@
                             <TextBlock Text="{Binding KeepPileSummary}" Margin="8,0,0,0"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer x:Name="KeepScroll" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      SizeChanged="PileScroll_SizeChanged">
                             <ItemsControl ItemsSource="{Binding KeepPile}"
                                           ItemTemplate="{StaticResource PileItemTemplate}">
                                 <ItemsControl.ItemsPanel>
@@ -303,7 +320,9 @@
                             <TextBlock Text="{Binding RejectPileSummary}" Margin="8,0,0,0"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer x:Name="RejectScroll" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      SizeChanged="PileScroll_SizeChanged">
                             <ItemsControl ItemsSource="{Binding RejectPile}"
                                           ItemTemplate="{StaticResource PileItemTemplate}">
                                 <ItemsControl.ItemsPanel>

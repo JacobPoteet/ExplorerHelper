@@ -6,6 +6,7 @@
         xmlns:vm="clr-namespace:ExplorerHelper.ViewModels"
         Title="Explorer Helper"
         Height="720" Width="1180"
+        MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Mica"
