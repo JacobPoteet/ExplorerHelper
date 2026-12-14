@@ -167,16 +167,15 @@ public partial class PreviewPane : UserControl
     }
 
     /// <summary>
-    /// Decodes on a worker thread, so a 40-megapixel photo no longer freezes the window while it
-    /// loads. Photos larger than a 4K screen are decoded at that size: the pane never shows more
-    /// pixels than that, and the smaller decode is several times faster.
+    /// Decodes on a worker thread (<see cref="ImageLoader"/>), so a 40-megapixel photo no longer
+    /// freezes the window while it loads.
     /// </summary>
     private async void ShowImage(FileEntry entry, int request)
     {
         BitmapSource? bitmap;
         try
         {
-            bitmap = await Task.Run(() => DecodeImage(entry.FullPath));
+            bitmap = await Task.Run(() => ImageLoader.Load(entry.FullPath));
         }
         catch
         {
@@ -191,33 +190,6 @@ public partial class PreviewPane : UserControl
         }
         PreviewImage.Source = bitmap;
         PreviewImage.Visibility = Visibility.Visible;
-    }
-
-    private const int MaxDecodeSide = 3840;
-
-    private static BitmapSource DecodeImage(string path)
-    {
-        int width, height;
-        using (var probe = File.OpenRead(path))
-        {
-            var frame = BitmapDecoder.Create(probe, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
-            width = frame.PixelWidth;
-            height = frame.PixelHeight;
-        }
-
-        using var stream = File.OpenRead(path);
-        var bitmap = new BitmapImage();
-        bitmap.BeginInit();
-        bitmap.StreamSource = stream;
-        bitmap.CacheOption = BitmapCacheOption.OnLoad; // read it all now, so the file isn't held open
-        // Set one side only, so the aspect ratio holds, and never upscale.
-        if (width >= height && width > MaxDecodeSide)
-            bitmap.DecodePixelWidth = MaxDecodeSide;
-        else if (height > width && height > MaxDecodeSide)
-            bitmap.DecodePixelHeight = MaxDecodeSide;
-        bitmap.EndInit();
-        bitmap.Freeze(); // built on a worker thread, shown on the UI thread
-        return bitmap;
     }
 
     /// <summary>Everything without a visual preview: the shell icon and a caption that wraps.</summary>
