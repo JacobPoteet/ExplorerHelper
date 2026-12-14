@@ -35,6 +35,9 @@ jobs:
       - name: Build shell extension
         run: dotnet build src/ExplorerHelper.ShellExtension/ExplorerHelper.ShellExtension.csproj -c Release --nologo
 
+      - name: Test
+        run: dotnet test tests/ExplorerHelper.Tests/ExplorerHelper.Tests.csproj -c Release --nologo
+
       - uses: actions/upload-artifact@v7
         with:
           name: ExplorerHelper-ci
