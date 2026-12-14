@@ -14,7 +14,7 @@
     <!-- Speeds up restore: xunit asks for 1.6.1, which pulls dozens of old System.* packages. -->
     <PackageReference Include="NETStandard.Library" Version="2.0.3" />
     <PackageReference Include="xunit" Version="2.5.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 
   <ItemGroup>
